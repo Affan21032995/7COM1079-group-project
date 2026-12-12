@@ -1,4 +1,3 @@
-
 # =====================================================================
 # 7COM1079 - Team Research and Development Project
 # Analysis.R : respiratory infection death rate, 1990 vs 2019
@@ -20,15 +19,12 @@ d <- raw %>%
 # ---- 2. Descriptive statistics --------------------------------------
 desc <- d %>%
   group_by(Year) %>%
-  summarise(
-    n = n(),
-    mean = mean(Rate),
-    median = median(Rate),
-    sd = sd(Rate),
-    min = min(Rate),
-    max = max(Rate)
-  )
-
+  summarise(n = n(),
+            mean = mean(Rate),
+            median = median(Rate),
+            sd = sd(Rate),
+            min = min(Rate),
+            max = max(Rate))
 print(desc)
 
 # ---- 3. Visualisation -----------------------------------------------
@@ -43,13 +39,10 @@ p_box <- ggplot(d, aes(x = Year, y = Rate, fill = Year)) +
        y = "Age-standardised deaths per 100,000 people",
        fill = "Year") +
   theme_minimal()
-
 print(p_box)
+ggsave("figures/fig1_boxplot.png", p_box, width = 7, height = 5, dpi = 300)
 
-ggsave("figures/fig1_boxplot.png", p_box,
-       width = 7, height = 5, dpi = 300)
-
-# 3.2 Supplementary plot: histograms
+# 3.1 Supplementary plot: histograms (check shape / normality)
 p_hist <- ggplot(d, aes(x = Rate, fill = Year)) +
   geom_histogram(bins = 20, colour = "white") +
   facet_wrap(~ Year, ncol = 1) +
@@ -58,18 +51,12 @@ p_hist <- ggplot(d, aes(x = Rate, fill = Year)) +
        y = "Number of countries",
        fill = "Year") +
   theme_minimal()
-
 print(p_hist)
-
-ggsave("figures/fig2_histogram.png", p_hist,
-       width = 7, height = 6, dpi = 300)
+ggsave("figures/fig2_histogram.png", p_hist, width = 7, height = 6, dpi = 300)
 
 # ---- 4. Statistical analysis ----------------------------------------
-
-# H0: mean rate 1990 = mean rate 2019
-# H1: the means differ
-
-# Normality check for each group
+# H0: mean rate 1990 = mean rate 2019      H1: the means differ
+# Normality check for each group (both are right-skewed)
 shapiro.test(d$Rate[d$Year == "1990"])
 shapiro.test(d$Rate[d$Year == "2019"])
 
@@ -81,14 +68,9 @@ print(t_result)
 w_result <- wilcox.test(Rate ~ Year, data = d)
 print(w_result)
 
-# ---- 5. Statistical significance decision --------------------------
-# NEW CODE - Commit 6
-
 # Decision at the 5% significance level
 if (t_result$p.value < 0.05) {
-  cat("p =", round(t_result$p.value, 4),
-      "< 0.05: reject the null hypothesis\n")
+  cat("p =", round(t_result$p.value, 4), "< 0.05: reject the null hypothesis\n")
 } else {
-  cat("p =", round(t_result$p.value, 4),
-      ">= 0.05: do not reject the null hypothesis\n")
+  cat("p =", round(t_result$p.value, 4), ">= 0.05: do not reject the null hypothesis\n")
 }
