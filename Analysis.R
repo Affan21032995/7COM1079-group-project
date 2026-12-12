@@ -1,3 +1,10 @@
+# =====================================================================
+# 7COM1079 - Team Research and Development Project
+# Analysis.R : respiratory infection death rate, 1990 vs 2019
+# Packages allowed: tidyverse + base R only
+# Run from the folder that contains the CSV file.
+# =====================================================================
+
 library(tidyverse)
 
 # ---- 1. Load and prepare the data -----------------------------------
@@ -10,8 +17,6 @@ d <- raw %>%
   mutate(Year = factor(Year))
 
 # ---- 2. Descriptive statistics --------------------------------------
-# NEW CODE - Commit 4
-
 desc <- d %>%
   group_by(Year) %>%
   summarise(
@@ -57,3 +62,32 @@ print(p_hist)
 
 ggsave("figures/fig2_histogram.png", p_hist,
        width = 7, height = 6, dpi = 300)
+
+# ---- 4. Statistical analysis ----------------------------------------
+
+# H0: mean rate 1990 = mean rate 2019
+# H1: the means differ
+
+# Normality check for each group
+shapiro.test(d$Rate[d$Year == "1990"])
+shapiro.test(d$Rate[d$Year == "2019"])
+
+# Main test: Welch two-sample t-test (independent groups, two-tailed)
+t_result <- t.test(Rate ~ Year, data = d)
+print(t_result)
+
+# Robustness check: non-parametric Wilcoxon rank-sum test
+w_result <- wilcox.test(Rate ~ Year, data = d)
+print(w_result)
+
+# ---- 5. Statistical significance decision --------------------------
+# NEW CODE - Commit 6
+
+# Decision at the 5% significance level
+if (t_result$p.value < 0.05) {
+  cat("p =", round(t_result$p.value, 4),
+      "< 0.05: reject the null hypothesis\n")
+} else {
+  cat("p =", round(t_result$p.value, 4),
+      ">= 0.05: do not reject the null hypothesis\n")
+}
